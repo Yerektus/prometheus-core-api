@@ -43,6 +43,8 @@ services:
       - loki_data:/loki
     ports:
       - "127.0.0.1:3100:3100"
+    depends_on:
+      - api
 
   prometheus:
     image: prom/prometheus:v3.5.0
