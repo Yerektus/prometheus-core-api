@@ -33,6 +33,19 @@ npm run migration:run
 npm run start:dev      # http://localhost:8080/api
 ```
 
+## Запуск в Docker
+
+Скопируйте пример переменных окружения и при необходимости измените значения:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+API будет доступно по адресу `http://localhost:8080/api`, PostgreSQL — на `localhost:5432`. Оба сервиса доступны только с локального компьютера. Остановить контейнеры можно командой `docker compose down`; данные PostgreSQL сохраняются в Docker volume.
+
+Compose не запускает миграции автоматически. Не используйте значения из `.env.example` в production.
+
 ## API
 
 Все адреса начинаются с `/api/v1`.
