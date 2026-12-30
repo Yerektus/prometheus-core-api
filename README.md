@@ -42,9 +42,27 @@ cp .env.example .env
 docker compose up --build
 ```
 
-API будет доступно по адресу `http://localhost:8080/api`, PostgreSQL — на `localhost:5432`. Оба сервиса доступны только с локального компьютера. Остановить контейнеры можно командой `docker compose down`; данные PostgreSQL сохраняются в Docker volume.
+API будет доступно по адресу `http://localhost:8080/api`, PostgreSQL — на `localhost:5432`, Loki — на `localhost:3100`, Prometheus — на `http://localhost:9090`, Grafana — на `http://localhost:3000`. Порты опубликованы только на локальном компьютере. Остановить контейнеры можно командой `docker compose down`; данные PostgreSQL, Loki, Prometheus и Grafana сохраняются в Docker volumes.
 
 Compose не запускает миграции автоматически. Не используйте значения из `.env.example` в production.
+
+## Promtail
+
+Конфигурация [config/promtail.yaml](config/promtail.yaml) читает Docker JSON-логи из `/var/lib/docker/containers` и отправляет их в Loki. Укажи доступный Promtail адресу Loki в `LOKI_URL` из `.env`; при запуске включи подстановку переменных (`-config.expand-env=true`) и смонтируй Docker logs read-only в тот же путь, а также постоянный volume для `/var/lib/promtail`.
+
+Loki настроен в [config/loki.yaml](config/loki.yaml), запускается через Compose и сохраняет данные в Docker volume `loki_data`. Внутри Docker-сети Promtail должен отправлять логи на `http://loki:3100/loki/api/v1/push`. Compose пока запускает только Loki; Promtail нужно запускать отдельно и подключить к той же Docker-сети.
+
+Эта конфигурация Promtail рассчитана на Docker Engine с `json-file` логированием.
+
+> Promtail завершил поддержку 2 марта 2026 года. Для новых production-развёртываний Grafana рекомендует Grafana Alloy.
+
+## Prometheus
+
+Конфигурация [config/prometheus.yaml](config/prometheus.yaml) запускается через Compose. Prometheus собирает собственные метрики, метрики Loki и метрики API с endpoint `/api/metrics`.
+
+## Grafana
+
+Источники Prometheus и Loki автоматически настраиваются из [datasources.yaml](config/grafana/provisioning/datasources/datasources.yaml). Для входа используй логин `GRAFANA_ADMIN_USER` и пароль `GRAFANA_ADMIN_PASSWORD` из `.env`.
 
 ## API
 

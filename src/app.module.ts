@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { getDatabaseConfig } from './config/database.config';
@@ -16,6 +16,8 @@ import { RoleDao } from './common/dao/role.dao';
 import { RolesModule } from './modules/roles/roles.module';
 import { FireSensorsModule } from './modules/fire-sensors/fire-sensors.module';
 import { SensorReadingModule } from './modules/sensor-reading/sensor-reading.module';
+import { MetricsMiddleware } from './modules/metrics/metrics.middleware';
+import { MetricsModule } from './modules/metrics/metrics.module';
 
 @Module({
   imports: [
@@ -25,6 +27,7 @@ import { SensorReadingModule } from './modules/sensor-reading/sensor-reading.mod
     RolesModule,
     FireSensorsModule,
     SensorReadingModule,
+    MetricsModule,
     ConfigModule.forRoot({
       envFilePath: '.env',
       load: [getDatabaseConfig, getAppConfig, getJwtConfig],
@@ -54,5 +57,10 @@ import { SensorReadingModule } from './modules/sensor-reading/sensor-reading.mod
       },
     }),
   ],
+  providers: [MetricsMiddleware],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(MetricsMiddleware).forRoutes('*');
+  }
+}
